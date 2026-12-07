@@ -1,5 +1,5 @@
 id: universal_3d_printer
-version: 0.2.0
+version: 0.2.1
 api: "0.26"
 icon: printer-3d
 maintainer: noah3112
@@ -9,7 +9,7 @@ topics: [tech, energy]
 requires:
   esphome: 2026.6.2
 boards: any
-flash_kb: 40
+flash_kb: 48
 permissions:
   home_assistant_actions: [button.press, light.turn_on, light.turn_off, switch.turn_on, switch.turn_off]
 tiles:
@@ -17,7 +17,7 @@ tiles:
     name: printer_name
     icon: printer-3d
     sizes: { min: 1x2, max: 2x5 }
-    memory: 3800
+    memory: 4500
     example: printer_example
     from_device: true
     options:
