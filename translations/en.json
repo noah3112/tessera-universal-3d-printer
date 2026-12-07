@@ -28,7 +28,13 @@
     "group_energy": "Shelly / Energie",
     "group_connection": "Verbindung und Stromversorgung",
     "status": "Druckstatus",
-    "power1": "Leistung Drucker 1"
+    "power1": "Leistung Drucker 1",
+    "total_layers": "Gesamtzahl der Schichten",
+    "pause": "Druck pausieren",
+    "resume": "Druck fortsetzen",
+    "stop": "Druck abbrechen",
+    "light": "Druckerbeleuchtung",
+    "group_controls": "Druckersteuerung (optional)"
   },
   "screen": {}
 }
