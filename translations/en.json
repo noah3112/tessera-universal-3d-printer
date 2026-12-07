@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "app": {
+    "name": "Universal 3D Printer",
+    "summary": "Druckerstatus und Energieverbrauch aus Home Assistant.",
+    "printer_name": "3D Drucker",
+    "printer_example": "Druckt 68 % · 185 W",
+    "online": "Online-Sensor",
+    "supply": "Netzschalter",
+    "progress": "Druckfortschritt",
+    "remaining": "Restdruckzeit",
+    "power": "Aktuelle Leistung",
+    "energy": "Energieverbrauch",
+    "nozzle1": "Düse 1",
+    "nozzle2": "Düse 2",
+    "nozzle3": "Düse 3",
+    "nozzle4": "Düse 4",
+    "bed": "Heizbett",
+    "layer": "Aktuelle Schicht",
+    "total_power": "Gesamtleistung",
+    "power2": "Leistung Drucker 2",
+    "power3": "Leistung Drucker 3",
+    "power4": "Leistung Drucker 4",
+    "details": "Druckerdetails"
+  },
+  "screen": {}
+}
