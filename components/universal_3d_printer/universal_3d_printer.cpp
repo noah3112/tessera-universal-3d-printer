@@ -41,7 +41,7 @@ struct Reading {
   float pct=NAN;
   void parse(JsonObjectConst d) {
     auto es=d["entities"].as<JsonObjectConst>();
-    auto s=state(d); std::transform(s.begin(),s.end(),s.begin(),[](unsigned char c){return std::tolower(c);});
+    auto s=state(es["status"]); std::transform(s.begin(),s.end(),s.begin(),[](unsigned char c){return std::tolower(c);});
     auto online=state(es["online"]), supply=state(es["supply"]);
     reachable=supply!="off" && online!="off" && !missing(s) && s!="offline" && s!="off";
     active=reachable && (s=="printing"||s=="running"||s=="paused"||s=="pause"||s=="printing_paused"||s=="preparing"||s=="prepare"||s=="processing"||s=="druckt"||s=="printing_pause");
@@ -96,7 +96,7 @@ class PrinterTile:public tessera::Tile {
   }
   void on_state(JsonObjectConst d) override {r.parse(d);draw();}
   void on_theme() override {draw();}
-  void on_tap() override {if(!entity.empty())tessera::open_card(plugin->plugin_id(),"details",entity.c_str(),tile,name.c_str());}
+  void on_tap() override {tessera::open_card(plugin->plugin_id(),"details","",tile,name.c_str());}
  private:
   void draw(){std::string l[]={name,r.status+(r.active?"  "+r.progress:""),r.active?"Rest: "+r.remaining:"","Leistung: "+r.power};face.draw(l,4);}
   Universal3DPrinter *plugin;std::string name,entity;int tile=-1;Reading r;Lines face;
@@ -114,7 +114,7 @@ class Total:public tessera::Tile {
  public:
   void create(const tessera::TileContext &c) override {face.make(c.parent,c.width,c.height,2);draw();}
   void on_state(JsonObjectConst d) override {
-    float v[4]={watts(d),watts(d["entities"]["power2"]),watts(d["entities"]["power3"]),watts(d["entities"]["power4"])};
+    float v[4]={watts(d["entities"]["power1"]),watts(d["entities"]["power2"]),watts(d["entities"]["power3"]),watts(d["entities"]["power4"])};
     total=0;valid=0;for(float x:v)if(std::isfinite(x)){total+=x;valid++;}draw();
   }
   void on_theme() override {draw();}
