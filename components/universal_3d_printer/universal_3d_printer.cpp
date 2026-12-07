@@ -120,7 +120,7 @@ class PrinterTile:public tessera::Tile {
    bool icon_fits=ui::text_width(name,Font::BODY)<=nw;
    if(!icon_fits){iw=0;nw=w-2*p;}
    show(symbol,icon_fits);
-   if(icon_fits){line(symbol,glyph,Font::ICON,p,p,iw,ih);ui::set_tone(symbol,tone(r),theme::INK);}
+   if(icon_fits){line(symbol,glyph,Font::ICON,p,p,iw,ih);ui::set_tone(symbol,Tone::ACCENT,theme::INK);}
    Font f=ui::text_width(name,Font::TITLE)<=nw?Font::TITLE:Font::BODY;
    int nh=std::max(ui::line_height(f),icon_fits?ih:0);
    line(ls[0],name,f,p+iw+(icon_fits?g:0),p+(nh-ui::line_height(f))/2,nw,ui::line_height(f));
@@ -137,7 +137,7 @@ class PrinterTile:public tessera::Tile {
      if(ui::text_width(main,mf)<=w-2*p&&ui::line_height(mf)<=bottom-top-g-(progress?bh+g:0))break;
    }
    int mh=ui::line_height(mf);
-   line(ls[2],main,mf,p,top,w-2*p,mh);ui::set_tone(ls[2],tone(r),theme::INK);
+   line(ls[2],main,mf,p,top,w-2*p,mh);ui::set_tone(ls[2],progress?Tone::GOOD:Tone::BUSY,theme::INK);
    int by=top+mh+g;
    bool room=progress&&by+bh+g<=bottom;
    show(bar.track,room);
@@ -145,7 +145,7 @@ class PrinterTile:public tessera::Tile {
    std::string footer=progress?r.remaining+" · "+r.power:r.energy;
    bool foot=bottom>=top+mh+(room?bh+g:0);
    show(ls[3],foot);
-   if(foot){line(ls[3],footer,Font::BODY,p,bottom,w-2*p,b);ui::set_color(ls[3],theme::INK_SOFT);}
+   if(foot){line(ls[3],footer,Font::BODY,p,bottom,w-2*p,b);ui::set_tone(ls[3],Tone::ACCENT,theme::INK_SOFT);}
  }
  Universal3DPrinter*plugin;Controls keys;std::string name;int tile=-1,w=0,h=0;Reading r;lv_obj_t*ls[4]{},*symbol{},*dot{};Bar bar;
 };
