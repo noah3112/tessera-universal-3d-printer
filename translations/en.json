@@ -34,7 +34,10 @@
     "resume": "Druck fortsetzen",
     "stop": "Druck abbrechen",
     "light": "Druckerbeleuchtung",
-    "group_controls": "Druckersteuerung (optional)"
+    "group_controls": "Druckersteuerung (optional)",
+    "nozzle_target": "Nozzle target temperature",
+    "bed_target": "Bed target temperature",
+    "speed": "Print speed / profile"
   },
   "screen": {}
 }
