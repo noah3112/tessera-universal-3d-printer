@@ -187,7 +187,7 @@ class Details:public tessera::Card {
    enabled[1]=r.reachable&&r.active&&!keys.stop.empty();
    enabled[2]=r.reachable&&(keys.light.compare(0,6,"light.")==0||keys.light.compare(0,7,"switch.")==0)&&(r.light=="on"||r.light=="off");
    enabled[3]=r.reachable&&r.paused&&!keys.resume.empty();
-   kh=std::max(ui::mm(9),2*b+g);ky=h-kh-b-g;
+   kh=std::max(ui::mm(9),ui::line_height(Font::ICON)+b+2*std::max(2,ui::px(4))+std::max(1,ui::px(2)));ky=h-kh-b-g;
    int y=lh+bh+2*g;
    int mh=std::max(1,(ky-y-5*g)/4);
    for(auto&m:metrics)show(m.bg,false);
@@ -219,18 +219,29 @@ class Details:public tessera::Card {
      put(k.bg,bx[i],ky,bw[i],kh);lv_obj_set_style_radius(k.bg,ui::px(8),0);
      const Tone accent=i==0?Tone::ACCENT:i==1?Tone::ALERT:i==2?Tone::BUSY:Tone::GOOD;
      const auto hue=i==0?tessera::CardColor::BLUE:i==1?tessera::CardColor::RED:i==2?tessera::CardColor::YELLOW:tessera::CardColor::GREEN;
-     lv_obj_set_style_bg_color(k.bg,ui::color(theme::TRACK),0);
-     lv_obj_set_style_border_width(k.bg,enabled[i]?2:1,0);
-     lv_obj_set_style_border_color(k.bg,enabled[i]?ui::tone_color(accent,theme::INK):lv_color_mix(ui::card_color(hue),ui::color(theme::TRACK),80),0);
-     lv_obj_set_style_bg_color(k.bg,enabled[i]?lv_color_mix(ui::card_color(hue),ui::color(theme::TRACK),105):ui::color(theme::TRACK),0);
+     const bool light_known=r.reachable&&(r.light=="on"||r.light=="off");
+     const bool lit=light_known&&r.light=="on";
+     const bool highlight=i==2?lit:enabled[i];
+     lv_obj_set_style_border_width(k.bg,highlight?2:1,0);
+     lv_obj_set_style_border_color(k.bg,highlight?ui::tone_color(accent,theme::INK):ui::color(theme::TRACK),0);
+     lv_obj_set_style_bg_color(k.bg,highlight?lv_color_mix(ui::card_color(hue),ui::color(theme::TRACK),i==2?180:105):ui::color(theme::TRACK),0);
      show(k.caption,true);show(k.value,false);
-     line(k.caption,i==1&&armed?"OK?":i==2&&enabled[i]?(r.light=="on"?"Licht an":"Licht aus"):titles[i],Font::BODY,0,kh-b,bw[i],b);
+     const int ih=ui::line_height(Font::ICON), pad=std::max(2,ui::px(4));
+     const int sep=std::max(1,ui::px(2));
+     const bool fits=ih+b+sep+2*pad<=kh;
+     const int stack=fits?ih+sep+b:b;
+     const int top=std::max(pad,(kh-stack)/2);
+     std::string text=i==1&&armed?"OK?":i==2?(light_known?(lit?"Licht AN":"Licht AUS"):"Licht ?"):titles[i];
+     line(k.caption,text,Font::BODY,pad,top+(fits?ih+sep:0),bw[i]-2*pad,b);
      lv_obj_set_style_text_align(k.caption,LV_TEXT_ALIGN_CENTER,0);
-     if(!enabled[i])ui::set_color(k.caption,theme::MUTED);
-     else ui::set_tone(k.caption,accent,theme::INK);
-     int ih=ui::line_height(Font::ICON);bool fits=ih+b<=kh;
+     if(highlight)ui::set_tone(k.caption,accent,theme::INK);
+     else ui::set_color(k.caption,enabled[i]?theme::INK:theme::MUTED);
      show(keyicons[i],fits);
-     if(fits){line(keyicons[i],ui::icon(icons[i]),Font::ICON,bx[i],ky,bw[i],ih,accent);lv_obj_set_style_text_align(keyicons[i],LV_TEXT_ALIGN_CENTER,0);if(!enabled[i])lv_obj_set_style_text_color(keyicons[i],lv_color_mix(ui::tone_color(accent,theme::INK),ui::color(theme::MUTED),105),0);}
+     if(fits){
+       line(keyicons[i],ui::icon(icons[i]),Font::ICON,bx[i],ky+top,bw[i],ih,highlight?accent:Tone::NORMAL);
+       lv_obj_set_style_text_align(keyicons[i],LV_TEXT_ALIGN_CENTER,0);
+       if(!highlight)ui::set_color(keyicons[i],theme::MUTED);
+     }
    }
    show(note,true);label(note,armed?"Erneut tippen: Druck abbrechen":message,Font::BODY,0,h-b,w,b);
  }
