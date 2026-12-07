@@ -1,6 +1,6 @@
 id: universal_3d_printer
-version: 0.1.0
-api: "0.15"
+version: 0.1.1
+api: "0.26"
 icon: printer-3d
 maintainer: noah3112
 license: MIT
@@ -18,19 +18,20 @@ tiles:
     memory: 2400
     domains: [sensor]
     example: printer_example
+    from_device: true
     options:
-      - { id: online, kind: entity, domains: [binary_sensor], label: online }
-      - { id: supply, kind: entity, domains: [switch], label: supply }
-      - { id: progress, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: progress }
-      - { id: remaining, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: remaining }
-      - { id: power, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power }
-      - { id: energy, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: energy }
-      - { id: nozzle1, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle1 }
-      - { id: nozzle2, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle2 }
-      - { id: nozzle3, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle3 }
-      - { id: nozzle4, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle4 }
-      - { id: bed, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: bed }
-      - { id: layer, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: layer }
+      - { id: online, kind: entity, domains: [binary_sensor], label: online, matches: [online, printer_online, live_verbindung], group: group_connection }
+      - { id: supply, kind: entity, domains: [switch], label: supply, group: group_connection }
+      - { id: progress, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: progress, matches: [fortschritt, druckfortschritt, job_progress, print_progress] }
+      - { id: remaining, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: remaining, matches: [restzeit, verbleibende_zeit, job_time_remaining, remaining_time] }
+      - { id: power, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power, device_class: [power], group: group_energy }
+      - { id: energy, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: energy, device_class: [energy], group: group_energy }
+      - { id: nozzle1, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle1, matches: [duse_1_temperatur, temperatur_der_duse, nozzle_temperature], group: group_temps }
+      - { id: nozzle2, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle2, matches: [duse_2_temperatur], group: group_temps }
+      - { id: nozzle3, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle3, matches: [duse_3_temperatur], group: group_temps }
+      - { id: nozzle4, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle4, matches: [duse_4_temperatur], group: group_temps }
+      - { id: bed, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: bed, matches: [betttemperatur, druckbetttemperatur, hotbed_temperature, bed_temperature], group: group_temps }
+      - { id: layer, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: layer, matches: [schicht, aktuelle_schicht, job_current_layer, current_layer], group: group_temps }
   - id: total_power
     name: total_power
     icon: flash
@@ -39,8 +40,8 @@ tiles:
     domains: [sensor]
     attributes: [unit_of_measurement]
     options:
-      - { id: power2, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power2 }
-      - { id: power3, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power3 }
-      - { id: power4, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power4 }
+      - { id: power2, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power2, device_class: [power] }
+      - { id: power3, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power3, device_class: [power] }
+      - { id: power4, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power4, device_class: [power] }
 cards:
   - { id: details, name: details, wide: true }
