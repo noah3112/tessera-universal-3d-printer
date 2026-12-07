@@ -1,0 +1,46 @@
+id: universal_3d_printer
+version: 0.1.0
+api: "0.15"
+icon: printer-3d
+maintainer: noah3112
+license: MIT
+stage: beta
+topics: [tech, energy]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 24
+tiles:
+  - id: printer
+    name: printer_name
+    icon: printer-3d
+    sizes: { min: 1x2, max: 2x5 }
+    memory: 2400
+    domains: [sensor]
+    example: printer_example
+    options:
+      - { id: online, kind: entity, domains: [binary_sensor], label: online }
+      - { id: supply, kind: entity, domains: [switch], label: supply }
+      - { id: progress, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: progress }
+      - { id: remaining, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: remaining }
+      - { id: power, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power }
+      - { id: energy, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: energy }
+      - { id: nozzle1, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle1 }
+      - { id: nozzle2, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle2 }
+      - { id: nozzle3, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle3 }
+      - { id: nozzle4, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle4 }
+      - { id: bed, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: bed }
+      - { id: layer, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: layer }
+  - id: total_power
+    name: total_power
+    icon: flash
+    sizes: { min: 2x1, max: 2x2 }
+    memory: 1200
+    domains: [sensor]
+    attributes: [unit_of_measurement]
+    options:
+      - { id: power2, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power2 }
+      - { id: power3, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power3 }
+      - { id: power4, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power4 }
+cards:
+  - { id: details, name: details, wide: true }
