@@ -1,5 +1,5 @@
 id: universal_3d_printer
-version: 0.1.1
+version: 0.1.2
 api: "0.26"
 icon: printer-3d
 maintainer: noah3112
@@ -16,10 +16,10 @@ tiles:
     icon: printer-3d
     sizes: { min: 1x2, max: 2x5 }
     memory: 2400
-    domains: [sensor]
     example: printer_example
     from_device: true
     options:
+      - { id: status, kind: entity, domains: [sensor], matches: [druckstatus, job_state, print_status, print_state], label: status }
       - { id: online, kind: entity, domains: [binary_sensor], label: online, matches: [online, printer_online, live_verbindung], group: group_connection }
       - { id: supply, kind: entity, domains: [switch], label: supply, group: group_connection }
       - { id: progress, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: progress, matches: [fortschritt, druckfortschritt, job_progress, print_progress] }
@@ -37,9 +37,8 @@ tiles:
     icon: flash
     sizes: { min: 2x1, max: 2x2 }
     memory: 1200
-    domains: [sensor]
-    attributes: [unit_of_measurement]
     options:
+      - { id: power1, kind: entity, domains: [sensor], attributes: [unit_of_measurement], device_class: [power], label: power1 }
       - { id: power2, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power2, device_class: [power] }
       - { id: power3, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power3, device_class: [power] }
       - { id: power4, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: power4, device_class: [power] }
