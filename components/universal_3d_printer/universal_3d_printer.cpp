@@ -166,12 +166,15 @@ class Details:public tessera::Card {
  void on_tick(uint32_t epoch) override{if(armed && epoch>=armed){armed=0;draw();}}
  void on_tap() override{
    auto p=tessera::tap_point();int hit=-1;
-   for(int i=0;i<4;i++)if(enabled[i]&&p.x>=bx[i]&&p.x<bx[i]+bw[i]&&p.y>=ky&&p.y<ky+kh)hit=i;
+   for(int i=0;i<4;i++)if(p.x>=bx[i]&&p.x<bx[i]+bw[i]&&p.y>=ky&&p.y<ky+kh)hit=i;
    if(hit<0)return;
+   if(!enabled[hit]){message=hit==2?(keys.light.empty()?"Licht: Entität fehlt":"Licht nicht verfügbar"):"Aktion derzeit nicht verfügbar";draw();return;}
    bool sent=false;
    if(hit==0||hit==3){armed=0;sent=tessera::action("button.press",hit==3?keys.resume.c_str():keys.pause.c_str());}
    if(hit==1){if(!armed || !tessera::epoch() || tessera::epoch()>=armed){if(!tessera::epoch())return;armed=tessera::epoch()+5;draw();return;}armed=0;sent=tessera::action("button.press",keys.stop.c_str());}
-   if(hit==2){armed=0;sent=tessera::wish(keys.light.c_str(),tessera::Wish::ON_OFF,r.light=="on"?"off":"on");}
+   if(hit==2){armed=0;const bool off=r.light=="on";
+     if(keys.light.compare(0,6,"light.")==0)sent=tessera::action(off?"light.turn_off":"light.turn_on",keys.light.c_str());
+     else if(keys.light.compare(0,7,"switch.")==0)sent=tessera::action(off?"switch.turn_off":"switch.turn_on",keys.light.c_str());}
    message=sent?"Gesendet":"Nicht gesendet";draw();
  }
  private:
@@ -182,7 +185,7 @@ class Details:public tessera::Card {
    show(bar.track,true);bar.draw(r.pct,0,lh+g,w,bh);
    enabled[0]=r.reachable&&r.printing&&!keys.pause.empty();
    enabled[1]=r.reachable&&r.active&&!keys.stop.empty();
-   enabled[2]=r.reachable&&!keys.light.empty()&&(r.light=="on"||r.light=="off");
+   enabled[2]=r.reachable&&(keys.light.compare(0,6,"light.")==0||keys.light.compare(0,7,"switch.")==0)&&(r.light=="on"||r.light=="off");
    enabled[3]=r.reachable&&r.paused&&!keys.resume.empty();
    kh=std::max(ui::mm(9),2*b+g);ky=h-kh-b-g;
    int y=lh+bh+2*g;
@@ -214,14 +217,20 @@ class Details:public tessera::Card {
      int i=order[j];auto&k=buttons[i];show(k.bg,true);show(keyicons[i],true);
      bw[i]=(w-3*g)/4;bx[i]=j*(bw[i]+g);
      put(k.bg,bx[i],ky,bw[i],kh);lv_obj_set_style_radius(k.bg,ui::px(8),0);
-     lv_obj_set_style_bg_color(k.bg,ui::card_color(enabled[i]?(i==1?tessera::CardColor::RED:i==2?tessera::CardColor::YELLOW:i==3?tessera::CardColor::GREEN:tessera::CardColor::BLUE):tessera::CardColor::GRAY),0);
+     const Tone accent=i==0?Tone::ACCENT:i==1?Tone::ALERT:i==2?Tone::BUSY:Tone::GOOD;
+     const auto hue=i==0?tessera::CardColor::BLUE:i==1?tessera::CardColor::RED:i==2?tessera::CardColor::YELLOW:tessera::CardColor::GREEN;
+     lv_obj_set_style_bg_color(k.bg,ui::color(theme::TRACK),0);
+     lv_obj_set_style_border_width(k.bg,enabled[i]?2:1,0);
+     lv_obj_set_style_border_color(k.bg,enabled[i]?ui::tone_color(accent,theme::INK):lv_color_mix(ui::card_color(hue),ui::color(theme::TRACK),80),0);
+     lv_obj_set_style_bg_color(k.bg,enabled[i]?lv_color_mix(ui::card_color(hue),ui::color(theme::TRACK),105):ui::color(theme::TRACK),0);
      show(k.caption,true);show(k.value,false);
-     line(k.caption,i==1&&armed?"OK?":titles[i],Font::BODY,0,kh-b,bw[i],b);
+     line(k.caption,i==1&&armed?"OK?":i==2&&enabled[i]?(r.light=="on"?"Licht an":"Licht aus"):titles[i],Font::BODY,0,kh-b,bw[i],b);
      lv_obj_set_style_text_align(k.caption,LV_TEXT_ALIGN_CENTER,0);
      if(!enabled[i])ui::set_color(k.caption,theme::MUTED);
+     else ui::set_tone(k.caption,accent,theme::INK);
      int ih=ui::line_height(Font::ICON);bool fits=ih+b<=kh;
      show(keyicons[i],fits);
-     if(fits){line(keyicons[i],ui::icon(icons[i]),Font::ICON,bx[i],ky,bw[i],ih,enabled[i]?Tone::ACCENT:Tone::NORMAL);lv_obj_set_style_text_align(keyicons[i],LV_TEXT_ALIGN_CENTER,0);if(!enabled[i])ui::set_color(keyicons[i],theme::MUTED);}
+     if(fits){line(keyicons[i],ui::icon(icons[i]),Font::ICON,bx[i],ky,bw[i],ih,accent);lv_obj_set_style_text_align(keyicons[i],LV_TEXT_ALIGN_CENTER,0);if(!enabled[i])lv_obj_set_style_text_color(keyicons[i],lv_color_mix(ui::tone_color(accent,theme::INK),ui::color(theme::MUTED),105),0);}
    }
    show(note,true);label(note,armed?"Erneut tippen: Druck abbrechen":message,Font::BODY,0,h-b,w,b);
  }
