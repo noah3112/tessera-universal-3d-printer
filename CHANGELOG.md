@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Compact detail dashboard with colored metric groups and configured nozzles in one row.
+- Persistent four controls, disabled when not applicable.
+- Keep existing entity mappings and native tile colors.
+- Hardware build and visual preview not verified.
+
 ## 0.2.2
 
 - State-dependent tile background colors and contrasting text.
