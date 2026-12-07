@@ -34,7 +34,10 @@
     "resume": "Druck fortsetzen",
     "stop": "Druck abbrechen",
     "light": "Druckerbeleuchtung",
-    "group_controls": "Druckersteuerung (optional)"
+    "group_controls": "Druckersteuerung (optional)",
+    "nozzle_target": "Düse Solltemperatur",
+    "bed_target": "Heizbett Solltemperatur",
+    "speed": "Druckgeschwindigkeit / Profil"
   },
   "screen": {}
 }
