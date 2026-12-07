@@ -23,7 +23,10 @@
     "power2": "Leistung Drucker 2",
     "power3": "Leistung Drucker 3",
     "power4": "Leistung Drucker 4",
-    "details": "Druckerdetails"
+    "details": "Druckerdetails",
+    "group_temps": "Temperaturen und Schicht",
+    "group_energy": "Shelly / Energie",
+    "group_connection": "Verbindung und Stromversorgung"
   },
   "screen": {}
 }
