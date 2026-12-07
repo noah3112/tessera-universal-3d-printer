@@ -1,5 +1,5 @@
 id: universal_3d_printer
-version: 0.3.3
+version: 0.3.4
 api: "0.26"
 icon: printer-3d
 maintainer: noah3112
@@ -35,6 +35,9 @@ tiles:
       - { id: bed, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: bed, matches: [betttemperatur, druckbetttemperatur, hotbed_temperature, bed_temperature], group: group_temps }
       - { id: layer, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: layer, matches: [schicht, aktuelle_schicht, job_current_layer, current_layer], group: group_temps }
       - { id: total_layers, kind: entity, domains: [sensor], matches: [gesamtzahl_der_schichten, job_total_layers, total_layers], label: total_layers, group: group_temps }
+      - { id: nozzle_target, kind: entity, domains: [sensor, number], matches: [zieltemperatur_der_duse, target_nozzle_temperature, nozzle_target_temperature, duse_1_solltemperatur], label: nozzle_target, group: group_temps }
+      - { id: bed_target, kind: entity, domains: [sensor, number], matches: [zieltemperatur_vom_druckbett, target_hotbed_temperature, target_bed_temperature, bed_target_temperature, bett_solltemperatur], label: bed_target, group: group_temps }
+      - { id: speed, kind: entity, domains: [sensor, number], attributes: [unit_of_measurement], matches: [print_speed, geschwindigkeitsprofil, geschwindigkeit, speed_mode], label: speed, group: group_temps }
       - { id: pause, kind: entity, domains: [button], matches: [druck_pausieren, pause_print], label: pause, group: group_controls }
       - { id: resume, kind: entity, domains: [button], matches: [druck_fortsetzen, resume_print], label: resume, group: group_controls }
       - { id: stop, kind: entity, domains: [button], matches: [druck_abbrechen, cancel_print, stop_print], label: stop, group: group_controls }
