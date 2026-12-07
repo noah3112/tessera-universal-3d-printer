@@ -1,5 +1,5 @@
 id: universal_3d_printer
-version: 0.1.2
+version: 0.2.0
 api: "0.26"
 icon: printer-3d
 maintainer: noah3112
@@ -9,13 +9,15 @@ topics: [tech, energy]
 requires:
   esphome: 2026.6.2
 boards: any
-flash_kb: 24
+flash_kb: 40
+permissions:
+  home_assistant_actions: [button.press, light.turn_on, light.turn_off, switch.turn_on, switch.turn_off]
 tiles:
   - id: printer
     name: printer_name
     icon: printer-3d
     sizes: { min: 1x2, max: 2x5 }
-    memory: 2400
+    memory: 3800
     example: printer_example
     from_device: true
     options:
@@ -32,6 +34,11 @@ tiles:
       - { id: nozzle4, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: nozzle4, matches: [duse_4_temperatur], group: group_temps }
       - { id: bed, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: bed, matches: [betttemperatur, druckbetttemperatur, hotbed_temperature, bed_temperature], group: group_temps }
       - { id: layer, kind: entity, domains: [sensor], attributes: [unit_of_measurement], label: layer, matches: [schicht, aktuelle_schicht, job_current_layer, current_layer], group: group_temps }
+      - { id: total_layers, kind: entity, domains: [sensor], matches: [gesamtzahl_der_schichten, job_total_layers, total_layers], label: total_layers, group: group_temps }
+      - { id: pause, kind: entity, domains: [button], matches: [druck_pausieren, pause_print], label: pause, group: group_controls }
+      - { id: resume, kind: entity, domains: [button], matches: [druck_fortsetzen, resume_print], label: resume, group: group_controls }
+      - { id: stop, kind: entity, domains: [button], matches: [druck_abbrechen, cancel_print, stop_print], label: stop, group: group_controls }
+      - { id: light, kind: entity, domains: [light, switch], matches: [innenraumlicht, druckraumbeleuchtung, camera_light], label: light, group: group_controls }
   - id: total_power
     name: total_power
     icon: flash
