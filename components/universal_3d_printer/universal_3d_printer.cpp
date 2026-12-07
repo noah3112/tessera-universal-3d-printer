@@ -97,7 +97,6 @@ class PrinterTile:public tessera::Tile {
  void create(const tessera::TileContext&c) override {
    name=c.name; if(name.empty())name="3D Drucker";tile=c.tile;w=c.width;h=c.height;
    keys.pause=c.options["pause"]|"";keys.resume=c.options["resume"]|"";keys.stop=c.options["stop"]|"";keys.light=c.options["light"]|"";
-   surface=ui::block(c.parent,theme::TRACK);lv_obj_move_background(surface);
    for(auto &o:ls){o=ui::label(c.parent,Font::BODY,theme::INK);lv_label_set_long_mode(o,LV_LABEL_LONG_DOT);}bar.make(c.parent);symbol=ui::label(c.parent,Font::ICON,theme::INK);dot=ui::block(c.parent,theme::MUTED);draw();
  }
  void on_state(JsonObjectConst d) override{r.parse(d);draw();}
@@ -105,15 +104,14 @@ class PrinterTile:public tessera::Tile {
  void on_tap() override{controls=keys;tessera::open_card(plugin->plugin_id(),"details","",tile,name.c_str());}
  private:
  void draw(){
-   uint32_t bg=0x303740,fg=0xD4DBE4;
-   if(r.printing){bg=0x174A36;fg=0x8EF0AE;}
-   else if(r.paused||r.status=="Vorbereitung"){bg=0x59401D;fg=0xFFDC87;}
-   else if(r.status=="Fehler"){bg=0x702C32;fg=0xFFC0C0;}
-   else if(r.status=="Bereit"){bg=0x244764;fg=0xA8D9FF;}
-   else if(r.status=="Fertig"){bg=0x225341;fg=0xA5F0BE;}
-   else if(r.status=="Offline"){bg=0x493E34;fg=0xF0CC9C;}
-   put(surface,0,0,w,h);lv_obj_set_style_radius(surface,ui::px(10),0);
-   lv_obj_set_style_bg_color(surface,lv_color_hex(bg),0);lv_obj_set_style_bg_opa(surface,LV_OPA_COVER,0);
+   using tessera::CardColor;
+   CardColor color=CardColor::GRAY;
+   if(r.printing||r.status=="Fertig")color=CardColor::GREEN;
+   else if(r.paused||r.status=="Vorbereitung")color=CardColor::ORANGE;
+   else if(r.status=="Fehler")color=CardColor::RED;
+   else if(r.status=="Bereit")color=CardColor::BLUE;
+   else if(r.status=="Offline")color=CardColor::YELLOW;
+   ui::set_card_color(color);
    int p=ui::px(5),g=ui::px(4),b=ui::line_height(Font::BODY),bh=ui::px(5);
    int ih=ui::line_height(Font::ICON);
    std::string glyph=ui::icon(PRINTER_ICON);
@@ -122,14 +120,14 @@ class PrinterTile:public tessera::Tile {
    bool icon_fits=ui::text_width(name,Font::BODY)<=nw;
    if(!icon_fits){iw=0;nw=w-2*p;}
    show(symbol,icon_fits);
-   if(icon_fits){line(symbol,glyph,Font::ICON,p,p,iw,ih);lv_obj_set_style_text_color(symbol,lv_color_hex(fg),0);}
+   if(icon_fits){line(symbol,glyph,Font::ICON,p,p,iw,ih);ui::set_tone(symbol,tone(r),theme::INK);}
    Font f=ui::text_width(name,Font::TITLE)<=nw?Font::TITLE:Font::BODY;
    int nh=std::max(ui::line_height(f),icon_fits?ih:0);
    line(ls[0],name,f,p+iw+(icon_fits?g:0),p+(nh-ui::line_height(f))/2,nw,ui::line_height(f));
-   lv_obj_set_style_text_color(ls[0],lv_color_hex(0xFFFFFF),0);
+   ui::set_color(ls[0],theme::INK);
    int sy=p+nh+g,ds=ui::px(7);
-   put(dot,p,sy+(b-ds)/2,ds,ds);lv_obj_set_style_radius(dot,ds/2,0);lv_obj_set_style_bg_color(dot,lv_color_hex(fg),0);
-   line(ls[1],r.status,Font::BODY,p+ds+g,sy,w-2*p-ds-g,b);lv_obj_set_style_text_color(ls[1],lv_color_hex(fg),0);
+   put(dot,p,sy+(b-ds)/2,ds,ds);lv_obj_set_style_radius(dot,ds/2,0);ui::set_fill(dot,tone(r),theme::INK_SOFT);
+   line(ls[1],r.status,Font::BODY,p+ds+g,sy,w-2*p-ds-g,b);ui::set_tone(ls[1],tone(r),theme::INK);
    bool progress=r.active&&std::isfinite(r.pct);
    std::string main=progress?r.progress:r.power;
    int top=sy+b+g, bottom=h-p-b;
@@ -139,17 +137,17 @@ class PrinterTile:public tessera::Tile {
      if(ui::text_width(main,mf)<=w-2*p&&ui::line_height(mf)<=bottom-top-g-(progress?bh+g:0))break;
    }
    int mh=ui::line_height(mf);
-   line(ls[2],main,mf,p,top,w-2*p,mh);lv_obj_set_style_text_color(ls[2],lv_color_hex(fg),0);
+   line(ls[2],main,mf,p,top,w-2*p,mh);ui::set_tone(ls[2],tone(r),theme::INK);
    int by=top+mh+g;
    bool room=progress&&by+bh+g<=bottom;
    show(bar.track,room);
-   if(room){bar.draw(r.pct,p,by,w-2*p,bh);lv_obj_set_style_bg_color(bar.track,lv_color_hex(0x667380),0);lv_obj_set_style_bg_color(bar.fill,lv_color_hex(fg),0);}
+   if(room){bar.draw(r.pct,p,by,w-2*p,bh);ui::set_fill(bar.fill,tone(r),theme::ACCENT);}
    std::string footer=progress?r.remaining+" · "+r.power:r.energy;
    bool foot=bottom>=top+mh+(room?bh+g:0);
    show(ls[3],foot);
-   if(foot){line(ls[3],footer,Font::BODY,p,bottom,w-2*p,b);lv_obj_set_style_text_color(ls[3],lv_color_hex(0xE2E8F0),0);}
+   if(foot){line(ls[3],footer,Font::BODY,p,bottom,w-2*p,b);ui::set_color(ls[3],theme::INK_SOFT);}
  }
- Universal3DPrinter*plugin;Controls keys;std::string name;int tile=-1,w=0,h=0;Reading r;lv_obj_t*ls[4]{},*symbol{},*dot{},*surface{};Bar bar;
+ Universal3DPrinter*plugin;Controls keys;std::string name;int tile=-1,w=0,h=0;Reading r;lv_obj_t*ls[4]{},*symbol{},*dot{};Bar bar;
 };
 class Details:public tessera::Card {
  public:
@@ -180,7 +178,7 @@ class Details:public tessera::Card {
  void draw(){
    int g=ui::px(5),b=ui::line_height(Font::BODY),lh=ui::line_height(Font::HEADLINE),bh=ui::px(8);
    line(status,r.status,Font::TITLE,0,(lh-ui::line_height(Font::TITLE))/2,w*2/3,ui::line_height(Font::TITLE),tone(r));
-   line(pct,r.active?r.progress:"",Font::HEADLINE,w*2/3,0,w-w*2/3,lh,Tone::ACCENT);
+   line(pct,r.active?r.progress:"–",Font::HEADLINE,w*2/3,0,w-w*2/3,lh,Tone::ACCENT);
    bool progress=r.active&&std::isfinite(r.pct);
    show(bar.track,progress);if(progress)bar.draw(r.pct,0,lh+g,w,bh);
    enabled[0]=r.reachable&&(r.paused?!keys.resume.empty():r.printing&&!keys.pause.empty());
@@ -193,9 +191,9 @@ class Details:public tessera::Card {
    for(auto&m:metrics)show(m.bg,false);
    for(auto&o:headings)show(o,false);
    int available=std::max(1,(count?ky-g:h)-y);
-   bool job=r.active;
-   bool temps=r.reachable;
-   int n=0;for(int i=0;i<4;i++)if(r.configured[i])n++;
+   bool job=true;
+   bool temps=true;
+   int n=0;for(int i=0;i<4;i++)if(r.configured[i]||i==0)n++;
    int tr=temps?(n+2+1)/2:0;
    int rows=1+(job?1:0)+tr;
    int sections=1+(temps?1:0)+(job?1:0);
@@ -207,10 +205,10 @@ class Details:public tessera::Card {
      for(int j=0;j<2;j++){auto&m=metrics[idx++];show(m.bg,true);m.draw(j?k2:k1,j?v2:v1,j*(mw+g),y,mw,mh);ink(m.value,t);if(!blocks)lv_obj_set_style_bg_opa(m.bg,LV_OPA_TRANSP,0);else lv_obj_set_style_bg_opa(m.bg,LV_OPA_COVER,0);}
      y+=mh+g;
    };
-   if(job){heading("DRUCKAUFTRAG");pair("Restzeit",r.remaining,"Fertig um",r.eta,Tone::NORMAL,false);}
+   if(job){heading("DRUCKAUFTRAG");pair("Restzeit",r.remaining,"Fertig um",r.eta,Tone::NORMAL,true);}
    if(temps){
      heading("TEMPERATUREN");
-     int ids[6],nn=0;for(int i=0;i<4;i++)if(r.configured[i])ids[nn++]=i;ids[nn++]=4;ids[nn++]=5;
+     int ids[6],nn=0;for(int i=0;i<4;i++)if(r.configured[i]||i==0)ids[nn++]=i;ids[nn++]=4;ids[nn++]=5;
      const char* names[]={"Düse 1","Düse 2","Düse 3","Düse 4","Heizbett","Schicht"};
      std::string vals[]={r.nozzle[0],r.nozzle[1],r.nozzle[2],r.nozzle[3],r.bed,r.layer};
      for(int i=0;i<nn;i+=2){int a=ids[i],z=i+1<nn?ids[i+1]:-1;pair(names[a],vals[a],z<0?"":names[z],z<0?"":vals[z],Tone::BUSY,true);if(z<0)show(metrics[idx-1].bg,false);else if(z==5)ink(metrics[idx-1].value,Tone::NORMAL);}
