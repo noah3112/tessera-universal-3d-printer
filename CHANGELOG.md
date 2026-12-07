@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- State-dependent tile background colors and contrasting text.
+- Measure icon width to avoid overlapping the printer name; hide icon when space is insufficient.
+- Limit detail metric height and retain energy panels when offline.
+- Hardware validation pending.
+
 ## 0.2.1
 
 - Redesigned compact printer tiles with icon, status dot and prominent progress or power.
