@@ -38,7 +38,7 @@ static std::string duration(JsonObjectConst e) {
 struct Reading {
   std::string status="-",progress="-",remaining="-",power="-",energy="-",layer="-",bed="-",nozzle[4];
   bool reachable=false,active=false,printing=false,paused=false;
-  bool configured[4]{}; std::string eta="-",light;
+  bool configured[4]{}; std::string eta="-",light,nozzle_target="-",bed_target="-",speed="-";
   float pct=NAN;
   void parse(JsonObjectConst d) {
     auto es=d["entities"].as<JsonObjectConst>();
@@ -67,6 +67,15 @@ struct Reading {
     auto eu=unit(energy_entity); float en=num(energy_entity);
     energy=eu=="Wh"?fmt(en/1000," kWh",2):eu=="kWh"?fmt(en," kWh",2):"-";
     bed=reachable?fmt(num(es["bed"]),"°C"):"-";
+    nozzle_target=reachable?fmt(num(es["nozzle_target"]),"°C"):"-";
+    bed_target=reachable?fmt(num(es["bed_target"]),"°C"):"-";
+    speed="-";
+    if(reachable){
+      auto e=es["speed"].as<JsonObjectConst>();
+      auto raw=state(e); auto u=unit(e); float v=num(e);
+      if(std::isfinite(v)) speed=u.empty()?fmt(v,""):fmt(v,(" "+u).c_str());
+      else if(!missing(raw)) speed=raw;
+    }
     layer=reachable?state(es["layer"]):"-"; if(missing(layer)) layer="-"; auto total=state(es["total_layers"]); if(layer!="-"&&!missing(total)) layer+=" / "+total;
     for(int i=0;i<4;i++){char k[12];snprintf(k,sizeof(k),"nozzle%d",i+1);configured[i]=!es[k].isNull();nozzle[i]=reachable?fmt(num(es[k]),"°C"):"-";}
   }
@@ -89,7 +98,7 @@ struct Metric {
 static constexpr uint32_t PRINTER_ICON=0xF042B;
 static void ink(lv_obj_t*o,Tone t){ui::set_tone(o,t,theme::INK);}
 static void line(lv_obj_t*o,const std::string&s,Font f,int x,int y,int w,int h,Tone t=Tone::NORMAL){label(o,s,f,x,y,w,h);ink(o,t);}
-struct Controls {std::string pause,resume,stop,light;};
+struct Controls {std::string pause,resume,stop,light; bool multi=false;};
 static Controls controls;
 class PrinterTile:public tessera::Tile {
  public:
@@ -97,6 +106,7 @@ class PrinterTile:public tessera::Tile {
  void create(const tessera::TileContext&c) override {
    name=c.name; if(name.empty())name="3D Drucker";tile=c.tile;w=c.width;h=c.height;
    keys.pause=c.options["pause"]|"";keys.resume=c.options["resume"]|"";keys.stop=c.options["stop"]|"";keys.light=c.options["light"]|"";
+   for(const char*k:{"nozzle2","nozzle3","nozzle4"}){std::string id=c.options[k]|"";if(!id.empty())keys.multi=true;}
    for(auto &o:ls){o=ui::label(c.parent,Font::BODY,theme::INK);lv_label_set_long_mode(o,LV_LABEL_LONG_DOT);}bar.make(c.parent);symbol=ui::label(c.parent,Font::ICON,theme::INK);dot=ui::block(c.parent,theme::MUTED);draw();
  }
  void on_state(JsonObjectConst d) override{r.parse(d);draw();}
@@ -189,7 +199,8 @@ class Details:public tessera::Card {
    enabled[3]=r.reachable&&r.paused&&!keys.resume.empty();
    kh=std::max(ui::mm(9),ui::line_height(Font::ICON)+b+2*std::max(2,ui::px(4))+std::max(1,ui::px(2)));ky=h-kh-b-g;
    int y=lh+bh+2*g;
-   int mh=std::max(1,(ky-y-5*g)/4);
+   const bool multi=keys.multi||r.configured[1]||r.configured[2]||r.configured[3];
+   int mh=std::max(1,(ky-y-(multi?5:6)*g)/(multi?4:5));
    for(auto&m:metrics)show(m.bg,false);
    for(auto&o:headings)show(o,false);
    auto cell=[&](int i,const std::string&k,const std::string&v,int x,int yy,int ww,Tone t,tessera::CardColor c){
@@ -201,6 +212,7 @@ class Details:public tessera::Card {
    cell(0,"Restzeit",r.remaining,0,y,half,Tone::NORMAL,tessera::CardColor::GRAY);
    cell(1,"Fertig um",r.eta,half+g,y,w-half-g,Tone::NORMAL,tessera::CardColor::GRAY);
    y+=mh+g;
+   if(multi){
    int ids[4],n=0;for(int i=0;i<4;i++)if(i==0||r.configured[i])ids[n++]=i;
    int cw=(w-(n-1)*g)/n;
    for(int j=0;j<n;j++){int i=ids[j];std::string v=r.nozzle[i];if(v.size()>=3&&v.substr(v.size()-1)=="C")v.pop_back();cell(2+j,"T"+std::to_string(i+1),v,j*(cw+g),y,cw,Tone::BUSY,tessera::CardColor::ORANGE);}
@@ -208,6 +220,18 @@ class Details:public tessera::Card {
    cell(6,"Heizbett",r.bed,0,y,half,Tone::BUSY,tessera::CardColor::ORANGE);
    cell(7,"Schicht",r.layer,half+g,y,w-half-g,Tone::NORMAL,tessera::CardColor::PURPLE);
    y+=mh+g;
+
+   }else{
+     cell(2,"Düse IST",r.nozzle[0],0,y,half,Tone::BUSY,tessera::CardColor::ORANGE);
+     cell(3,"Düse SOLL",r.nozzle_target,half+g,y,w-half-g,Tone::BUSY,tessera::CardColor::ORANGE);
+     y+=mh+g;
+     cell(4,"Heizbett IST",r.bed,0,y,half,Tone::BUSY,tessera::CardColor::ORANGE);
+     cell(5,"Heizbett SOLL",r.bed_target,half+g,y,w-half-g,Tone::BUSY,tessera::CardColor::ORANGE);
+     y+=mh+g;
+     cell(6,"Schicht",r.layer,0,y,half,Tone::NORMAL,tessera::CardColor::PURPLE);
+     cell(7,"Tempo",r.speed,half+g,y,w-half-g,Tone::NORMAL,tessera::CardColor::PURPLE);
+     y+=mh+g;
+   }
    cell(8,"Leistung",r.power,0,y,half,Tone::BUSY,tessera::CardColor::BLUE);
    cell(9,"Verbrauch",r.energy,half+g,y,w-half-g,Tone::ACCENT,tessera::CardColor::BLUE);
    const char* titles[]={"Pause","Stopp","Licht","Weiter"};
